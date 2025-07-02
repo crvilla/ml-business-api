@@ -1,0 +1,93 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+}
+
+enum BusinessStatus {
+  ACTIVE       // Acceso total a la API
+  PENDING      // Le falta algo para esta Active
+  INACTIVE     // Registro hecho, pero aún no habilitado
+  BLOCKED      // Acceso denegado por mal uso o decisión interna
+  SUSPENDED    // Pausado temporalmente por motivos como impago o revisión
+}
+
+model Business {
+  id        Int            @id @default(autoincrement())
+  token     String         @unique             // Internal auth token
+  status    BusinessStatus @default(INACTIVE)  // Default: debe activarse manualmente
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  users     User[]
+  chats     SalesChat[]
+}
+
+
+model User {
+  id          Int        @id @default(autoincrement())
+  phone       String     @unique
+  name        String?
+  email       String?
+  businessId  Int
+  business    Business   @relation(fields: [businessId], references: [id])
+  messages    Message[]
+  salesChats  SalesChat[]
+}
+
+enum Sender {
+  USER
+  AI
+}
+
+model Message {
+  id          Int        @id @default(autoincrement())
+  content     String
+  createdAt   DateTime   @default(now())
+  userId      Int
+  user        User       @relation(fields: [userId], references: [id])
+  salesChatId Int?
+  salesChat   SalesChat? @relation(fields: [salesChatId], references: [id])
+  sender      Sender     @default(USER)
+}
+
+enum SalesChatStatus {
+  ACTIVE                // Chat open, no clear intent yet
+  INTERESTED            // Intent detected, but not yet confirmed
+  CLEAR_INTEREST        // User expressed clear product interest
+  QUALIFYING            // Asking for personal info (name, ID, email)
+  QUALIFIED             // Data collected, ready to pass forward
+  CLOSED                // Sale completed or chat closed
+  WAITING_DOCS          // Waiting for user to upload documents
+  ESCALATED             // Requires human intervention
+  LOST                  // Lead stopped responding or unclear interest
+  PAUSED_BY_INACTIVITY  // User stopped interacting for a while.
+}
+
+model SalesChat {
+  id                 Int              @id @default(autoincrement())
+  userId             Int
+  user               User             @relation(fields: [userId], references: [id])
+  businessId         Int
+  business           Business         @relation(fields: [businessId], references: [id])
+  status             SalesChatStatus  @default(ACTIVE)
+  lastStatus         SalesChatStatus? // Nuevo campo
+  summary            String?
+  interestedProduct  String?
+  aiResponseSummary  String?
+  lastInteractionAt  DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  messages           Message[]
+}
+
