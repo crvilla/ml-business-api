@@ -86,10 +86,20 @@ export async function POST(req: NextRequest) {
     },
   })
 
+  // Refrescar user y salesChat con info completa
+  const [fullUser, fullSalesChat] = await Promise.all([
+    prisma.user.findUnique({ where: { id: user.id } }),
+    prisma.salesChat.findUnique({
+      where: { id: salesChat.id },
+      include: { messages: true },
+    }),
+  ])
+
   return NextResponse.json({
     message: 'Message saved successfully.',
-    salesChatId: salesChat.id,
-    userId: user.id,
+    user: fullUser,
+    salesChat: fullSalesChat,
     messageId: newMessage.id,
   }, { status: 201 })
+
 }
