@@ -2,7 +2,12 @@ import { prisma } from '@/lib/prisma'
 import { validateBusinessToken } from '@/middleware/validateBusiness'
 import { NextRequest, NextResponse } from 'next/server'
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+
+export async function GET(
+  req: NextRequest,
+  context: { params: { id: string } }
+) {
+  const { params } = context
   const authError = await validateBusinessToken(req)
   if (authError) return authError
 
@@ -34,6 +39,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     salesChat,
   }, { status: 200 })
 }
+
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   const authError = await validateBusinessToken(req)
