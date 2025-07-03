@@ -7,14 +7,10 @@ export async function POST(req: NextRequest) {
   if (authError) return authError
 
   const body = await req.json()
-  const { phone, message, sender = 'USER' } = body
+  const { phone, message } = body
 
   if (!phone || !message) {
     return NextResponse.json({ error: 'Phone and message are required' }, { status: 400 })
-  }
-
-  if (!['USER', 'AI'].includes(sender)) {
-    return NextResponse.json({ error: 'Sender must be USER or AI' }, { status: 400 })
   }
 
   const token = req.headers.get('x-business-token')!
@@ -86,7 +82,7 @@ export async function POST(req: NextRequest) {
       userId: user.id,
       salesChatId: salesChat.id,
       content: message,
-      sender: sender === 'AI' ? 'AI' : 'USER',
+      sender: 'USER',
     },
   })
 
@@ -99,13 +95,11 @@ export async function POST(req: NextRequest) {
     }),
   ])
 
-  return NextResponse.json(
-    {
-      message: 'Message saved successfully.',
-      user: fullUser,
-      salesChat: fullSalesChat,
-      messageId: newMessage.id,
-    },
-    { status: 201 }
-  )
+  return NextResponse.json({
+    message: 'Message saved successfully.',
+    user: fullUser,
+    salesChat: fullSalesChat,
+    messageId: newMessage.id,
+  }, { status: 201 })
+
 }
