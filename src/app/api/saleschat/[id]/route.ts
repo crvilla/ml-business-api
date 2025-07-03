@@ -3,44 +3,6 @@ import { validateBusinessToken } from '@/middleware/validateBusiness'
 import { NextRequest, NextResponse } from 'next/server'
 
 
-export async function GET(
-  req: NextRequest,
-  context: { params: { id: string } }
-) {
-  const { params } = context
-  const authError = await validateBusinessToken(req)
-  if (authError) return authError
-
-  const id = parseInt(params.id)
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'Invalid salesChat ID' }, { status: 400 })
-  }
-
-  const salesChat = await prisma.salesChat.findUnique({
-    where: { id },
-    include: { messages: true },
-  })
-
-  if (!salesChat) {
-    return NextResponse.json({ error: 'SalesChat not found' }, { status: 404 })
-  }
-
-  const user = await prisma.user.findUnique({
-    where: { id: salesChat.userId },
-  })
-
-  if (!user) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 })
-  }
-
-  return NextResponse.json({
-    message: 'Data fetched successfully.',
-    user,
-    salesChat,
-  }, { status: 200 })
-}
-
-
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   const authError = await validateBusinessToken(req)
   if (authError) return authError
