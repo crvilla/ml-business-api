@@ -79,15 +79,18 @@ export async function PUT(req: NextRequest) {
     })
   }
 
+  const [fullUser, fullSalesChat] = await Promise.all([
+    prisma.user.findUnique({ where: { id: salesChat.userId } }),
+    prisma.salesChat.findUnique({
+      where: { id },
+      include: { messages: false },
+    }),
+  ])
+
   return NextResponse.json({
     message: 'SalesChat updated successfully',
-    salesChatId: id,
-    updated: {
-      status,
-      summary,
-      aiResponseSummary,
-      interestedProduct,
-      userName: user?.name ?? null,
-    },
+    user: fullUser,
+    salesChat: fullSalesChat,
+    messageId: null,
   }, { status: 200 })
 }
