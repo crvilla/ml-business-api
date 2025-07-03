@@ -3,7 +3,7 @@ import { validateBusinessToken } from '@/middleware/validateBusiness'
 import { NextRequest, NextResponse } from 'next/server'
 
 function normalizePhone(phone: string) {
-  return phone.replace(/[^0-9]/g, '') // deja solo dígitos
+  return phone.replace(/[^0-9]/g, '')
 }
 
 export async function GET(req: NextRequest) {
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   const user = await prisma.user.findFirst({
     where: {
       phone: {
-        endsWith: phone, // para que funcione con o sin el +
+        endsWith: phone,
       },
       businessId: business.id,
     },
