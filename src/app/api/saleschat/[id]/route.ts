@@ -83,7 +83,7 @@ export async function PUT(req: NextRequest) {
     prisma.user.findUnique({ where: { id: salesChat.userId } }),
     prisma.salesChat.findUnique({
       where: { id },
-      include: { messages: false },
+      include: { messages: true },
     }),
   ])
 
