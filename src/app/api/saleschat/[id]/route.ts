@@ -2,16 +2,11 @@ import { prisma } from '@/lib/prisma'
 import { validateBusinessToken } from '@/middleware/validateBusiness'
 import { NextRequest, NextResponse } from 'next/server'
 
-interface Params {
-  params: { id: string }
-}
-
-export async function GET(req: NextRequest, { params }: Params) {
+export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const authError = await validateBusinessToken(req)
   if (authError) return authError
 
   const id = parseInt(params.id)
-
   if (isNaN(id)) {
     return NextResponse.json({ error: 'Invalid salesChat ID' }, { status: 400 })
   }
@@ -40,13 +35,12 @@ export async function GET(req: NextRequest, { params }: Params) {
   }, { status: 200 })
 }
 
-export async function PUT(req: NextRequest, { params }: Params) {
+export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   const authError = await validateBusinessToken(req)
   if (authError) return authError
 
   try {
     const salesChatId = parseInt(params.id)
-
     if (isNaN(salesChatId)) {
       return NextResponse.json({ error: 'Invalid salesChatId' }, { status: 400 })
     }
@@ -96,4 +90,3 @@ export async function PUT(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Server error', detail: errorMessage }, { status: 500 })
   }
 }
-
