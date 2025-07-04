@@ -33,7 +33,11 @@ export async function GET(req: NextRequest) {
   })
 
   if (!user) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 })
+    return NextResponse.json({
+      salesChat: {
+        status: 'NEW_USER',
+      },
+    })
   }
 
   const salesChat = await prisma.salesChat.findFirst({
