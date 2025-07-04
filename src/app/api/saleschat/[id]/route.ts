@@ -62,6 +62,13 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: 'SalesChat not found' }, { status: 404 })
   }
 
+  if (salesChat.loopEdit >= 8) {
+    return NextResponse.json(
+      { error: 'SalesChat loopEdit limit reached (8)' },
+      { status: 400 }
+    )
+  }
+
   await prisma.salesChat.update({
     where: { id },
     data: {
@@ -69,6 +76,7 @@ export async function PUT(req: NextRequest) {
       summary,
       aiResponseSummary,
       interestedProduct,
+      loopEdit: { increment: 1 },
     },
   })
 

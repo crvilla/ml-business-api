@@ -89,5 +89,6 @@ model SalesChat {
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
   messages           Message[]
+  loopEdit           Int              @default(0)
 }
 
