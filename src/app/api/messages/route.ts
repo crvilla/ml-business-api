@@ -73,11 +73,12 @@ export async function POST(req: NextRequest) {
       },
     })
   } else {
-    // Actualizar última interacción normalmente
+    // Actualizar última interacción normalmente y resetear loopEdit
     await prisma.salesChat.update({
       where: { id: salesChat.id },
       data: {
         lastInteractionAt: now,
+        loopEdit: 0,
       },
     })
   }
