@@ -69,6 +69,7 @@ export async function POST(req: NextRequest) {
         lastStatus: salesChat.status,
         status: 'PAUSED_BY_INACTIVITY',
         lastInteractionAt: now,
+        loopEdit: 0,
       },
     })
   } else {
