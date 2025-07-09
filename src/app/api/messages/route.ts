@@ -68,17 +68,14 @@ export async function POST(req: NextRequest) {
       data: {
         lastStatus: salesChat.status,
         status: 'PAUSED_BY_INACTIVITY',
-        lastInteractionAt: now,
-        loopEdit: 0,
+        lastInteractionAt: now
       },
     })
   } else {
-    // Actualizar última interacción normalmente y resetear loopEdit
     await prisma.salesChat.update({
       where: { id: salesChat.id },
       data: {
-        lastInteractionAt: now,
-        loopEdit: 0,
+        lastInteractionAt: now
       },
     })
   }
