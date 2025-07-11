@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,40 +8,127 @@ datasource db {
   directUrl  = env("DIRECT_URL")
 }
 
+//
+// -------- ENUMS --------
+//
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+  RESCHEDULED
+}
+
 enum BusinessStatus {
-  ACTIVE       // Acceso total a la API
-  PENDING      // Le falta algo para esta Active
-  INACTIVE     // Registro hecho, pero aún no habilitado
-  BLOCKED      // Acceso denegado por mal uso o decisión interna
-  SUSPENDED    // Pausado temporalmente por motivos como impago o revisión
-}
-
-model Business {
-  id        Int            @id @default(autoincrement())
-  token     String         @unique             // Internal auth token
-  status    BusinessStatus @default(INACTIVE)  // Default: debe activarse manualmente
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
-
-  users     User[]
-  chats     SalesChat[]
-}
-
-
-model User {
-  id          Int        @id @default(autoincrement())
-  phone       String     @unique
-  name        String?
-  email       String?
-  businessId  Int
-  business    Business   @relation(fields: [businessId], references: [id])
-  messages    Message[]
-  salesChats  SalesChat[]
+  ACTIVE
+  PENDING
+  INACTIVE
+  BLOCKED
+  SUSPENDED
 }
 
 enum Sender {
   USER
   AI
+}
+
+enum SalesChatStatus {
+  ACTIVE
+  INTERESTED
+  CLEAR_INTEREST
+  QUALIFYING
+  QUALIFIED
+  CLOSED
+  WAITING_DOCS
+  ESCALATED
+  LOST
+  PAUSED_BY_INACTIVITY
+  SHEDULER
+}
+
+//
+// -------- LEADS --------
+//
+
+model BusinessLead {
+  id        Int      @id @default(autoincrement())
+  name      String
+  token     String   @unique
+  leads     Lead[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id                     Int             @id @default(autoincrement())
+  name                   String?
+  fullName               String?
+  email                  String?
+  phone                  String
+  documentNumber         String?
+  searchTerm             String?
+  leadType               String?
+  requiresFinancing      Boolean         @default(false)
+  willingToQualify       Boolean         @default(false)
+  hasTradeInVehicle      Boolean         @default(false)
+  calledClient           Boolean         @default(false)
+  salesChatId            String          @unique
+  productInterestSummary String?
+  tradeInVehicle         TradeInVehicle? @relation(fields: [tradeInVehicleId], references: [id])
+  tradeInVehicleId       Int?            @unique
+  business               BusinessLead    @relation(fields: [businessId], references: [id])
+  businessId             Int
+  appointments           Appointment?
+  createdAt              DateTime        @default(now())
+}
+
+model TradeInVehicle {
+  id        Int      @id @default(autoincrement())
+  name      String
+  brand     String
+  model     String
+  chassis   String
+  year      String?
+  photos    String[]
+  lead      Lead?    @relation
+  createdAt DateTime @default(now())
+}
+
+model Appointment {
+  id        Int                @id @default(autoincrement())
+  lead      Lead               @relation(fields: [leadId], references: [id])
+  leadId    Int                @unique
+  date      DateTime
+  notes     String?
+  status    AppointmentStatus @default(SCHEDULED)
+  createdAt DateTime          @default(now())
+}
+
+//
+// -------- CHATS --------
+//
+
+model BusinessChat {
+  id        Int           @id @default(autoincrement())
+  token     String        @unique
+  status    BusinessStatus @default(INACTIVE)
+  users     User[]
+  chats     SalesChat[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model User {
+  id         Int           @id @default(autoincrement())
+  phone      String        @unique
+  name       String?
+  email      String?
+  businessId Int
+  business   BusinessChat  @relation(fields: [businessId], references: [id])
+  messages   Message[]
+  salesChats SalesChat[]
 }
 
 model Message {
@@ -61,28 +142,14 @@ model Message {
   sender      Sender     @default(USER)
 }
 
-enum SalesChatStatus {
-  ACTIVE                // Chat open, no clear intent yet
-  INTERESTED            // Intent detected, but not yet confirmed
-  CLEAR_INTEREST        // User expressed clear product interest
-  QUALIFYING            // Asking for personal info (name, ID, email)
-  QUALIFIED             // Data collected, ready to pass forward
-  CLOSED                // Sale completed or chat closed
-  WAITING_DOCS          // Waiting for user to upload documents
-  ESCALATED             // Requires human intervention
-  LOST                  // Lead stopped responding or unclear interest
-  PAUSED_BY_INACTIVITY  // User stopped interacting for a while.
-  SHEDULER              // Agendado
-}
-
 model SalesChat {
   id                 Int              @id @default(autoincrement())
   userId             Int
   user               User             @relation(fields: [userId], references: [id])
   businessId         Int
-  business           Business         @relation(fields: [businessId], references: [id])
+  business           BusinessChat     @relation(fields: [businessId], references: [id])
   status             SalesChatStatus  @default(ACTIVE)
-  lastStatus         SalesChatStatus? // Nuevo campo
+  lastStatus         SalesChatStatus?
   summary            String?
   interestedProduct  String?
   aiResponseSummary  String?
@@ -92,4 +159,3 @@ model SalesChat {
   messages           Message[]
   loopEdit           Int              @default(0)
 }
-
