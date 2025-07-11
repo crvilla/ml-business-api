@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
     const token = randomBytes(24).toString('hex')
 
-    const newBusiness = await prisma.business.create({
+    const newBusiness = await prisma.businessChat.create({
       data: {
         token,
         status: 'ACTIVE',

@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   }
 
   const token = req.headers.get('x-business-token')!
-  const business = await prisma.business.findUnique({ where: { token } })
+  const business = await prisma.businessChat.findUnique({ where: { token } })
   if (!business) {
     return NextResponse.json({ error: 'Business not found' }, { status: 404 })
   }
@@ -51,7 +51,6 @@ export async function POST(req: NextRequest) {
     })
   }
 
-  // Verificar inactividad
   const now = new Date()
   const lastInteraction = salesChat.lastInteractionAt
   const INACTIVITY_THRESHOLD_HOURS = 72
@@ -89,7 +88,6 @@ export async function POST(req: NextRequest) {
     },
   })
 
-  // Refrescar user y salesChat con info completa
   const [fullUser, fullSalesChat] = await Promise.all([
     prisma.user.findUnique({ where: { id: user.id } }),
     prisma.salesChat.findUnique({

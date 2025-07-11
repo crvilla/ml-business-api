@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   const phone = normalizePhone(rawPhone)
   const token = req.headers.get('x-business-token')!
 
-  const business = await prisma.business.findUnique({ where: { token } })
+  const business = await prisma.businessChat.findUnique({ where: { token } })
   if (!business) {
     return NextResponse.json({ error: 'Business not found' }, { status: 404 })
   }
