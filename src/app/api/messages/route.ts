@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     where: {
       userId: user.id,
       businessId: business.id,
-      NOT: { status: 'CLOSED' },
+      NOT: { status: { in: ['CLOSED', 'CLOSED_LEAD'] } },
     },
     orderBy: { createdAt: 'desc' },
   })
