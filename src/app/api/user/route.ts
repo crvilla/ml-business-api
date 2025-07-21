@@ -40,24 +40,6 @@ export async function GET(req: NextRequest) {
     })
   }
 
-  const salesChat = await prisma.salesChat.findFirst({
-    where: {
-      userId: user.id,
-      businessId: business.id,
-    },
-    orderBy: { createdAt: 'desc' },
-    select: {
-      id: true,
-      status: true,
-      summary: true,
-      interestedProduct: true,
-      aiResponseSummary: true,
-      lastInteractionAt: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  })
-
   return NextResponse.json({
     user: {
       id: user.id,
@@ -66,6 +48,5 @@ export async function GET(req: NextRequest) {
       email: user.email,
       businessId: user.businessId,
     },
-    salesChat,
   })
 }
