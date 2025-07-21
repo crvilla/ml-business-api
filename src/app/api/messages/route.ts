@@ -88,19 +88,43 @@ export async function POST(req: NextRequest) {
     },
   })
 
-  const [fullUser, fullSalesChat] = await Promise.all([
+  // Obtener los últimos 6 mensajes del chat (más recientes primero)
+  const lastChats = await prisma.message.findMany({
+    where: { salesChatId: salesChat.id },
+    orderBy: { createdAt: 'desc' },
+    take: 6,
+  })
+
+  // Obtiene todos los mensajes del chat ordenados por fecha descendente
+  const [fullUser, fullSalesChatWithMessages] = await Promise.all([
     prisma.user.findUnique({ where: { id: user.id } }),
     prisma.salesChat.findUnique({
       where: { id: salesChat.id },
-      include: { messages: true },
+      include: { messages: { orderBy: { createdAt: 'desc' } } },
     }),
   ])
+
+  // Filtra los últimos mensajes por tipo
+  const lastMessageFromUser = fullSalesChatWithMessages?.messages.find(m => m.sender === 'USER')?.content || null
+  const lastMessageFromAI = fullSalesChatWithMessages?.messages.find(m => m.sender === 'AI')?.content || null
+
+  // Excluye messages usando desestructuración
+  const {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    messages: _,
+    ...salesChatWithoutMessages
+  } = fullSalesChatWithMessages!
 
   return NextResponse.json(
     {
       message: 'Message saved successfully.',
       user: fullUser,
-      salesChat: fullSalesChat,
+      salesChat: {
+        ...salesChatWithoutMessages,
+        lastMessageFromUser,
+        lastMessageFromAI,
+      },
+      last_chats: lastChats,
       messageId: newMessage.id,
     },
     { status: 201 }
