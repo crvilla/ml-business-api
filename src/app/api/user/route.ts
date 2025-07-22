@@ -30,6 +30,9 @@ export async function GET(req: NextRequest) {
       },
       businessId: business.id,
     },
+    include: {
+      salesChats: true,
+    },
   })
 
   if (!user) {
@@ -40,6 +43,13 @@ export async function GET(req: NextRequest) {
     })
   }
 
+  // Buscar si hay algún chat con status ESCALATED o PAUSED_BY_INACTIVITY
+  const escalatedChat = user.salesChats.find(chat =>
+    chat.status === 'ESCALATED' || chat.status === 'PAUSED_BY_INACTIVITY'
+  )
+
+  const status = escalatedChat?.status ?? 'ACTIVE'
+
   return NextResponse.json({
     user: {
       id: user.id,
@@ -47,6 +57,9 @@ export async function GET(req: NextRequest) {
       name: user.name,
       email: user.email,
       businessId: user.businessId,
+    },
+    salesChat: {
+      status,
     },
   })
 }
