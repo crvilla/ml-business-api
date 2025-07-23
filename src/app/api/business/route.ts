@@ -9,7 +9,10 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { slug, apiKeyPrivate } = body
 
+    console.log('[DEBUG] Body recibido:', body)
+
     if (!slug || !apiKeyPrivate) {
+      console.log('[ERROR] Faltan slug o apiKeyPrivate')
       return NextResponse.json(
         { error: 'slug y apiKeyPrivate son requeridos' },
         { status: 400 }
@@ -17,6 +20,7 @@ export async function POST(request: NextRequest) {
     }
 
     const validateUrl = `${MAILO_ADMIN}/api/business/${slug}`
+    console.log('[DEBUG] URL de validación:', validateUrl)
 
     const res = await fetch(validateUrl, {
       method: 'POST',
@@ -24,13 +28,21 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({ apiKeyPrivate }),
     })
 
+    console.log('[DEBUG] Código de respuesta:', res.status)
+
     if (!res.ok) {
+      const errorText = await res.text()
+      console.log('[ERROR] Fallo en validación externa:', errorText)
       return NextResponse.json({ error: 'Error validando API key' }, { status: 500 })
     }
 
-    const { valid } = await res.json()
+    const json = await res.json()
+    console.log('[DEBUG] Respuesta de validación:', json)
+
+    const { valid } = json
 
     if (!valid) {
+      console.log('[ERROR] API Key inválida')
       return NextResponse.json({ error: 'API Key inválida' }, { status: 401 })
     }
 
