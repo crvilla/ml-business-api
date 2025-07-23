@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 
-const MAILO_ADMIN = process.env.MAILO_ADMIN || 'http://localhost:3000'
+const MAILO_ADMIN = process.env.MAILO_ADMIN
 
 export async function POST(request: NextRequest) {
   try {
