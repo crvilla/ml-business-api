@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const validateUrl = `${MAILO_ADMIN}/api/business/${slug}`
+    const validateUrl = `${MAILO_ADMIN}/api/business/name/${slug}`
     console.log('[DEBUG] URL de validación:', validateUrl)
 
     const res = await fetch(validateUrl, {
