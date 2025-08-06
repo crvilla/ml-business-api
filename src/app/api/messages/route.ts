@@ -2,6 +2,65 @@ import { prisma } from '@/lib/prisma'
 import { validateBusinessToken } from '@/middleware/validateBusiness'
 import { NextRequest, NextResponse } from 'next/server'
 
+export async function GET(req: NextRequest) {
+  const authError = await validateBusinessToken(req)
+  if (authError) return authError
+
+  const { searchParams } = new URL(req.url)
+  const phone = searchParams.get('phone')
+
+  if (!phone) {
+    return NextResponse.json({ error: 'Phone es requerido' }, { status: 400 })
+  }
+
+  const token = req.headers.get('x-business-token')!
+  const business = await prisma.businessChat.findUnique({ where: { token } })
+
+  if (!business) {
+    return NextResponse.json({ error: 'Business no encontrado' }, { status: 404 })
+  }
+
+  const user = await prisma.user.findFirst({
+    where: { phone, businessId: business.id },
+  })
+
+  if (!user) {
+    return NextResponse.json({
+      user: null,
+      salesChat: null,
+      messages: [],
+    })
+  }
+
+  const salesChat = await prisma.salesChat.findFirst({
+    where: {
+      userId: user.id,
+      businessId: business.id,
+      NOT: { status: { in: ['CLOSED', 'CLOSED_LEAD'] } },
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+
+  if (!salesChat) {
+    return NextResponse.json({
+      user,
+      salesChat: null,
+      messages: [],
+    })
+  }
+
+  const messages = await prisma.message.findMany({
+    where: { salesChatId: salesChat.id },
+    orderBy: { createdAt: 'asc' }, // En orden cronológico
+  })
+
+  return NextResponse.json({
+    user,
+    salesChat,
+    messages,
+  })
+}
+
 export async function POST(req: NextRequest) {
   const authError = await validateBusinessToken(req)
   if (authError) return authError
